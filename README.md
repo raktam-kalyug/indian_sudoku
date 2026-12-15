@@ -4,11 +4,12 @@ A Sudoku web game styled like a gallery of Indian miniature paintings. As you so
 
 ## Features
 
-- **Six switchable realms:** *Vana* (वन), *Udyan* (उद्यान), *Ratri* (रात्रि), *Shakti* (शक्ति), *Tandava* (ताण्डव), and *Surya* (सूर्य), each with its own painting, palette, and ambient canvas embers.
+- **Six switchable realms:** *Vana* (वन), *Udyan* (उद्यान), *Ratri* (रात्रि), *Shakti* (शक्ति), *Tandava* (ताण्डव), and *Surya* (सूर्य), each with its own painting, palette, lore caption, and realm-specific canvas atmosphere (fireflies, falling petals, starlight, rising embers, wind motes, and solar dust).
+- **Progressive 3×3 awakening & keepsakes:** Each solved 3×3 box lifts the veil over its matching painting region; winning awards an awakened realm seal and a keepsake victory card.
 - **Four difficulty levels:** Easy, Medium, Hard, and Expert, backed by a deterministic logical solver/grader (`engine.js`) and off-main-thread Web Worker generation (`worker.js`).
 - **Daily puzzle & shareable codes:** Play today's seeded puzzle or share/replay any exact puzzle using compact codes (e.g., `m1a2b3`).
 - **Gameplay tools:** Pencil notes, smart auto-notes (optional), logical step-by-step hints, error checking, undo history, pause mode, and `localStorage` autosave/stats.
-- **Accessibility & customization:** Keyboard navigation, ARIA grid semantics, modal focus management, optional Devanagari numerals (`१ २ ३`), color-blind friendly palette, ambient music/SFX toggles, and `prefers-reduced-motion` support.
+- **Accessibility & customization:** Keyboard navigation, ARIA grid semantics, modal focus management, optional Devanagari numerals (`१ २ ३`), warm *wasli* parchment (light) theme, color-blind friendly palette, ambient music/SFX toggles, and `prefers-reduced-motion` support.
 
 ## Keyboard Shortcuts
 

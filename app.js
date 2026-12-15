@@ -3,6 +3,7 @@
 (function () {
   const {
     D,
+    UN,
     used,
     rowP,
     units,
@@ -21,6 +22,7 @@
     mu: 1,
     vol: 45,
     fx: 1,
+    th: 0,
     tm: 1,
     ms: 1,
     bad: 1,
@@ -85,13 +87,69 @@
   };
 
   const R = [
-    { k: 'vana', d: 'वन', s: 'Vana, the forest hermitage', a: '#f0794a', g: '16,26,18', p: '50% 35%' },
-    { k: 'udyan', d: 'उद्यान', s: 'Udyan, the peacock garden', a: '#f3b24a', g: '8,20,50', p: '50% 60%' },
-    { k: 'ratri', d: 'रात्रि', s: 'Ratri, the moonlit ground', a: '#b9b4ff', g: '8,12,34', p: '50% 30%' },
-    { k: 'shakti', d: 'शक्ति', s: 'Shakti, the lion and the light', a: '#ff6a45', g: '30,8,40', p: '70% 25%' },
-    { k: 'tandava', d: 'ताण्डव', s: 'Tandava, the storm of serpents', a: '#e3a25c', g: '38,28,22', p: '50% 20%' },
-    { k: 'surya', d: 'सूर्य', s: 'Surya, the burning cosmos', a: '#ffb04a', g: '42,10,6', p: '50% 40%' },
+    {
+      k: 'vana',
+      d: 'वन',
+      s: 'Vana, the forest hermitage',
+      lore: 'A quiet grove beneath banyan boughs where twilight fireflies drift through ancient foliage.',
+      a: '#f0794a',
+      al: '#b84319',
+      g: '16,26,18',
+      p: '50% 35%',
+    },
+    {
+      k: 'udyan',
+      d: 'उद्यान',
+      s: 'Udyan, the peacock garden',
+      lore: 'Terraced palace gardens alive with monsoon blooms, indigo pavilions, and golden petals.',
+      a: '#f3b24a',
+      al: '#9c5c00',
+      g: '8,20,50',
+      p: '50% 60%',
+    },
+    {
+      k: 'ratri',
+      d: 'रात्रि',
+      s: 'Ratri, the moonlit ground',
+      lore: 'Silver starlight resting over quiet courtyards and still midnight waters.',
+      a: '#b9b4ff',
+      al: '#4c4399',
+      g: '8,12,34',
+      p: '50% 30%',
+    },
+    {
+      k: 'shakti',
+      d: 'शक्ति',
+      s: 'Shakti, the lion and the light',
+      lore: 'Fierce vermilion radiance and rising embers framing sacred strength and stillness.',
+      a: '#ff6a45',
+      al: '#b52f11',
+      g: '30,8,40',
+      p: '70% 25%',
+    },
+    {
+      k: 'tandava',
+      d: 'ताण्डव',
+      s: 'Tandava, the storm of serpents',
+      lore: 'Sweeping bronze winds and rhythmic motion carved in cosmic drama.',
+      a: '#e3a25c',
+      al: '#8e5114',
+      g: '38,28,22',
+      p: '50% 20%',
+    },
+    {
+      k: 'surya',
+      d: 'सूर्य',
+      s: 'Surya, the burning cosmos',
+      lore: 'Amber solar rays and orbiting golden dust across a crimson celestial mandala.',
+      a: '#ffb04a',
+      al: '#a85200',
+      g: '42,10,6',
+      p: '50% 40%',
+    },
   ];
+
+  const BOX_UNITS = Array.from({ length: 9 }, (_, b) => UN[b * 3 + 2]);
 
   let S = {};
   let T = null;
@@ -100,13 +158,18 @@
   let genJobId = 0;
   let pendingDifficulty = null;
   let returnFocusEl = null;
+  let currentRealm = 5;
+  let lastPutIdx = -1;
   const cells = [];
+  const veilCells = [];
   let curK = 'medium';
   let EC = '#f0794a';
   let BURST = 0;
+  const burstQueue = [];
 
   const f = d => formatDigit(d, !!O.dv);
   const fmt = t => ((t / 60) | 0) + ':' + String(t % 60).padStart(2, '0');
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function getSavedGame() {
     try {
@@ -150,22 +213,40 @@
     return S.v.some((v, i) => !S.p[i] && v !== 0) || S.nt.some(Boolean);
   }
 
-  function setRealm(n) {
-    const r = R[n];
+  function applyRealmAccent() {
+    const r = R[currentRealm];
     const rt = document.documentElement.style;
     rt.setProperty('--accent', r.a);
+    rt.setProperty('--accent-ui', O.th ? r.al : r.a);
     rt.setProperty('--glass', `rgba(${r.g},.6)`);
     rt.setProperty('--solid', `rgb(${r.g})`);
-    $('bg').style.backgroundImage = `url(${IM[r.k]})`;
-    $('art').src = IM[r.k];
-    $('art').style.objectPosition = r.p;
-    $('board').style.backgroundImage = `url(${IM[r.k]})`;
-    $('wart').src = IM[r.k];
-    $('wbg').style.backgroundImage = `url(${IM[r.k]})`;
-    $('cd').textContent = r.d;
-    $('cs').textContent = r.s;
-    EC = r.a;
-    [...$('realms').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    EC = O.th ? r.al : r.a;
+  }
+
+  function setRealm(n, useTransition = false) {
+    currentRealm = n;
+    const r = R[n];
+    const commit = () => {
+      applyRealmAccent();
+      $('bg').style.backgroundImage = `url(${IM[r.k]})`;
+      $('art').src = IM[r.k];
+      $('art').style.objectPosition = r.p;
+      $('board').style.backgroundImage = `url(${IM[r.k]})`;
+      $('wart').src = IM[r.k];
+      $('wbg').style.backgroundImage = `url(${IM[r.k]})`;
+      $('cd').textContent = r.d;
+      $('cs').textContent = r.s;
+      $('gd').textContent = r.d;
+      $('gs').textContent = r.s;
+      $('glore').textContent = r.lore;
+      [...$('realms').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    };
+
+    if (useTransition && document.startViewTransition && !reducedMotion()) {
+      document.startViewTransition(commit);
+    } else {
+      commit();
+    }
   }
 
   function cellAriaLabel(i, v) {
@@ -187,12 +268,50 @@
     return `${base}, empty`;
   }
 
+  function updateVeil() {
+    const hasBoard = S.p && S.s && S.v;
+    veilCells.forEach((el, b) => {
+      if (!hasBoard || !S.k) {
+        el.classList.remove('done');
+        el.style.opacity = '0.88';
+        return;
+      }
+      const box = BOX_UNITS[b];
+      let toSolve = 0;
+      let solved = 0;
+      let allCorrect = true;
+      for (const j of box) {
+        if (!S.p[j]) {
+          toSolve++;
+          if (S.v[j] === S.s[j]) solved++;
+        }
+        if (S.v[j] !== S.s[j]) allCorrect = false;
+      }
+      if (allCorrect) {
+        el.classList.add('done');
+        el.style.opacity = '0';
+      } else {
+        el.classList.remove('done');
+        const boxProg = toSolve ? solved / toSolve : 1;
+        el.style.opacity = String((1 - boxProg * 0.72).toFixed(2));
+      }
+    });
+  }
+
   function render() {
     const sv = S.sel >= 0 ? S.v[S.sel] : 0;
+    const bloomTarget = lastPutIdx;
+    lastPutIdx = -1;
+
     cells.forEach((el, i) => {
       const v = S.v[i];
       let c = 'cell ' + el.dataset.b;
-      if (!S.p[i] && v) c += v !== S.s[i] && (O.bad || S.chk) ? ' bad' : ' u';
+      if (S.p[i]) {
+        c += ' g';
+      } else if (v) {
+        c += v !== S.s[i] && (O.bad || S.chk) ? ' bad' : ' u';
+      }
+      if (i === bloomTarget && v) c += ' bloom';
       if (S.sel >= 0) {
         if (i === S.sel) {
           c += ' sel';
@@ -218,19 +337,45 @@
     [...$('pad').children].forEach((b, k) => {
       const d = k + 1;
       const left = 9 - S.v.filter((x, i) => x === d && x === S.s[i]).length;
+      const isDone = S.k && left <= 0;
       b.disabled = left <= 0;
-      b.innerHTML = f(d) + (left > 0 ? `<em>${f(left)}</em>` : '');
+      b.classList.toggle('done', !!isDone);
+      b.innerHTML = f(d) + (left > 0 ? `<em>${f(left)}</em>` : isDone ? '<em>✦</em>' : '');
     });
 
     $('ms').textContent = 'Mistakes ' + S.mis;
     const tot = S.p.filter(x => !x).length || 1;
     const ok = S.v.filter((x, i) => !S.p[i] && x === S.s[i]).length;
     document.documentElement.style.setProperty('--prog', ok / tot);
+    updateVeil();
     save();
     $('notes').setAttribute('aria-pressed', String(!!S.nm));
   }
 
   const snap = () => S.h.push({ v: S.v.slice(), nt: S.nt.slice(), mis: S.mis });
+
+  function buildWinCard(nb) {
+    const r = R[currentRealm];
+    const code = encodeCode(S.k, S.seed);
+    $('wr').textContent = `${r.d} · ${r.s}`;
+    $('wt').textContent = nb ? 'A new personal best time!' : 'The realm is fully awakened.';
+    const meta = $('wstats');
+    meta.textContent = '';
+    const items = [
+      ['Difficulty', D[S.k].n],
+      ['Time', fmt(S.t)],
+      ['Mistakes', String(S.mis)],
+      ['Code', code],
+    ];
+    items.forEach(([lbl, val]) => {
+      const box = document.createElement('div');
+      const b = document.createElement('b');
+      b.textContent = val;
+      box.append(document.createTextNode(lbl), b);
+      meta.appendChild(box);
+    });
+    $('wcopy').textContent = 'Copy code';
+  }
 
   function win() {
     BURST = 220;
@@ -242,7 +387,8 @@
     } catch (_) {}
     syncContinueButton();
     const nb = recStat();
-    $('wt').textContent = `Solved in ${fmt(S.t)} with ${S.mis} mistake${S.mis === 1 ? '' : 's'}.${nb ? ' A new best time!' : ''}`;
+    renderSeals();
+    buildWinCard(nb);
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       $('win').hidden = false;
@@ -255,17 +401,27 @@
     if (S.v.every((x, i) => x === S.s[i])) win();
   }
 
+  function spawnBurstAt(x, y, count) {
+    for (let k = 0; k < count; k++) {
+      burstQueue.push({ x, y });
+    }
+  }
+
   function done(i) {
     units(i).forEach(u => {
       if (u.every(j => S.v[j] === S.s[j])) {
         u.forEach((j, n) => {
           cells[j].animate(
             [
-              { boxShadow: 'inset 0 0 0 30px color-mix(in srgb,var(--accent) 70%,transparent)' },
+              { boxShadow: 'inset 0 0 0 30px color-mix(in srgb,var(--accent-ui) 70%,transparent)' },
               { boxShadow: 'inset 0 0 0 0 transparent' },
             ],
             { duration: 800, delay: n * 55 }
           );
+          const rect = cells[j].getBoundingClientRect();
+          if (rect.width > 0) {
+            spawnBurstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 4);
+          }
         });
       }
     });
@@ -285,6 +441,7 @@
     snap();
     S.v[i] = d;
     S.nt[i] = 0;
+    lastPutIdx = i;
     sfx.put();
     if (d !== S.s[i]) {
       S.mis++;
@@ -313,6 +470,7 @@
     S.nt[i] = 0;
     S.sel = i;
     S.hc = -1;
+    lastPutIdx = i;
     render();
     chk();
   }
@@ -500,7 +658,7 @@
         };
       }
       if (O.mu && au.paused) au.play().catch(() => {});
-      $('pause').textContent = 'Pause';
+      $('pause').querySelector('span').textContent = 'Pause';
       $('pause').setAttribute('aria-pressed', 'false');
       board.classList.remove('paused');
       board.removeAttribute('aria-busy');
@@ -553,6 +711,9 @@
     const nb = !r.b || S.t < r.b;
     if (nb) r.b = S.t;
     a[S.k] = r;
+    a.realms = a.realms || {};
+    const rk = R[currentRealm].k;
+    a.realms[rk] = (a.realms[rk] || 0) + 1;
     try {
       localStorage.setItem('sdk_s', JSON.stringify(a));
     } catch (_) {}
@@ -569,12 +730,34 @@
       const line = D[k].n + ': ' + (r ? `${r.w} won, best ${fmt(r.b)}` : 'not played yet');
       stl.appendChild(document.createTextNode(line));
     });
+    renderSeals();
+  }
+
+  function renderSeals() {
+    const a = stats();
+    const wonRealms = a.realms || {};
+    [$('intro_seals'), $('set_seals')].forEach(container => {
+      if (!container) return;
+      container.textContent = '';
+      R.forEach(r => {
+        const count = wonRealms[r.k] || 0;
+        const seal = document.createElement('span');
+        seal.className = 'seal' + (count > 0 ? ' won' : '');
+        seal.style.backgroundImage = `url(${IM[r.k]})`;
+        seal.style.backgroundPosition = r.p;
+        const label = count > 0 ? `${r.s} — awakened (${count} solved)` : `${r.s} — not yet awakened`;
+        seal.title = label;
+        seal.setAttribute('aria-label', label);
+        container.appendChild(seal);
+      });
+    });
   }
 
   function openIntro() {
     clearTimeout(winTimer);
     clearInterval(T);
     syncContinueButton();
+    renderSeals();
     $('cmsg').hidden = true;
     $('intro').hidden = false;
     syncModalState();
@@ -606,6 +789,14 @@
     $('gal').hidden = true;
     syncModalState();
     if (returnFocusEl && returnFocusEl.focus) returnFocusEl.focus();
+  }
+
+  // Build 9 progressive veil tiles over the painting arch
+  for (let b = 0; b < 9; b++) {
+    const v = document.createElement('span');
+    v.className = 'veil-cell';
+    $('veil').appendChild(v);
+    veilCells.push(v);
   }
 
   // Build board with valid ARIA grid > row > gridcell structure
@@ -648,7 +839,7 @@
     b.style.backgroundPosition = r.p;
     b.title = r.s;
     b.setAttribute('aria-label', r.s);
-    b.onclick = () => setRealm(n);
+    b.onclick = () => setRealm(n, true);
     $('realms').append(b);
   });
 
@@ -694,6 +885,25 @@
     openIntro();
   };
   $('again').onclick = () => start(curK);
+  $('wcopy').onclick = () => {
+    if (!S.k) return;
+    const c = encodeCode(S.k, S.seed);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(c)
+        .then(() => {
+          $('wcopy').textContent = 'Copied!';
+          setTimeout(() => {
+            $('wcopy').textContent = 'Copy code';
+          }, 2000);
+        })
+        .catch(() => {
+          $('wcopy').textContent = c;
+        });
+    } else {
+      $('wcopy').textContent = c;
+    }
+  };
 
   $('cfm_no').onclick = closeConfirm;
   $('cfm_yes').onclick = () => {
@@ -715,7 +925,7 @@
     if (S.done || !S.k) return;
     S.paused = !S.paused;
     $('board').classList.toggle('paused', S.paused);
-    $('pause').textContent = S.paused ? 'Resume' : 'Pause';
+    $('pause').querySelector('span').textContent = S.paused ? 'Resume' : 'Pause';
     $('pause').setAttribute('aria-pressed', String(S.paused));
   }
 
@@ -782,7 +992,7 @@
     }
   });
 
-  // Ambient floating embers/particles
+  // Realm-tailored atmospheric particle canvas
   (() => {
     const c = $('fx');
     const x = c.getContext('2d');
@@ -795,48 +1005,166 @@
     };
     rs();
     addEventListener('resize', rs);
-    const mk = b => ({
-      x: Math.random() * W,
-      y: b ? H * 0.7 : H + 10,
-      r: Math.random() * 2 + 0.6,
-      v: Math.random() * 0.5 + 0.25,
-      a: Math.random() * 0.6 + 0.2,
-      w: Math.random() * 6,
-      s: b ? (Math.random() - 0.5) * 3 : 0,
-    });
+
+    const mk = (burst, bx, by) => {
+      if (bx != null && by != null) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 2.4 + 0.6;
+        return {
+          x: bx,
+          y: by,
+          r: Math.random() * 2.2 + 0.9,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.8,
+          a: 0.95,
+          w: Math.random() * 6,
+          temp: true,
+          life: 1,
+        };
+      }
+      return {
+        x: Math.random() * W,
+        y: burst ? H * 0.7 : H + 10,
+        r: Math.random() * 2 + 0.6,
+        v: Math.random() * 0.5 + 0.25,
+        a: Math.random() * 0.55 + 0.2,
+        w: Math.random() * 6,
+        s: burst ? (Math.random() - 0.5) * 3 : 0,
+        rot: Math.random() * Math.PI,
+        temp: false,
+      };
+    };
+
     for (let i = 0; i < 46; i++) {
       const p = mk(false);
       p.y = Math.random() * H;
       P.push(p);
     }
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    (function t() {
+
+    if (reducedMotion()) return;
+
+    (function tick() {
       x.clearRect(0, 0, W, H);
       while (BURST > 0) {
-        P.push(mk(1));
+        P.push(mk(true));
         BURST--;
       }
+      while (burstQueue.length > 0) {
+        const pt = burstQueue.shift();
+        P.push(mk(true, pt.x, pt.y));
+      }
+
+      const rk = R[currentRealm].k;
       x.fillStyle = EC;
+      x.strokeStyle = EC;
+
       for (let i = P.length - 1; i >= 0; i--) {
         const p = P[i];
-        p.y -= p.v * (p.s ? 3 : 1);
-        p.w += 0.02;
-        p.x += Math.sin(p.w) * 0.4 + p.s;
-        p.s *= 0.98;
-        if (p.y < -10) {
-          if (P.length > 46) {
+        if (p.temp) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.life -= 0.025;
+          if (p.life <= 0) {
             P.splice(i, 1);
             continue;
           }
-          p.y = H + 10;
-          p.x = Math.random() * W;
+          x.globalAlpha = p.life * 0.9;
+          x.beginPath();
+          x.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          x.fill();
+          continue;
         }
-        x.globalAlpha = p.a * (0.5 + 0.5 * Math.sin(p.w * 3));
-        x.beginPath();
-        x.arc(p.x, p.y, p.r, 0, 7);
-        x.fill();
+
+        p.w += 0.02;
+        if (rk === 'udyan') {
+          // Falling flower petals & golden pollen
+          p.y += p.v * 0.85;
+          p.x += Math.sin(p.w * 1.3) * 0.65 + 0.15;
+          p.rot += 0.02;
+          if (p.y > H + 12) {
+            p.y = -10;
+            p.x = Math.random() * W;
+          }
+        } else if (rk === 'ratri') {
+          // Slowly drifting starlight
+          p.y -= p.v * 0.18;
+          p.x += Math.sin(p.w * 0.6) * 0.15;
+          if (p.y < -10) {
+            p.y = H + 10;
+            p.x = Math.random() * W;
+          }
+        } else if (rk === 'tandava') {
+          // Wind-swept storm motes
+          p.y -= p.v * 0.9;
+          p.x += 1.4 + Math.sin(p.w) * 0.5;
+          if (p.x > W + 12 || p.y < -12) {
+            p.x = Math.random() < 0.5 ? -10 : Math.random() * W;
+            p.y = H + 10;
+          }
+        } else if (rk === 'surya') {
+          // Orbiting solar dust
+          const cx = W * 0.5;
+          const cy = H * 0.5;
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const ang = 0.0012 * (p.v + 0.3);
+          p.x = cx + dx * Math.cos(ang) - dy * Math.sin(ang);
+          p.y = cy + dx * Math.sin(ang) + dy * Math.cos(ang) - 0.15;
+          if (p.y < -12 || p.x < -12 || p.x > W + 12) {
+            p.x = Math.random() * W;
+            p.y = Math.random() * H;
+          }
+        } else if (rk === 'vana') {
+          // Organic wandering fireflies
+          p.y -= p.v * 0.45 + Math.cos(p.w * 0.9) * 0.25;
+          p.x += Math.sin(p.w * 1.1) * 0.55;
+          if (p.y < -10) {
+            p.y = H + 10;
+            p.x = Math.random() * W;
+          }
+        } else {
+          // Shakti: rising embers
+          p.y -= p.v * (p.s ? 3 : 1.15);
+          p.x += Math.sin(p.w) * 0.45 + p.s;
+          p.s *= 0.98;
+          if (p.y < -10) {
+            if (P.length > 46) {
+              P.splice(i, 1);
+              continue;
+            }
+            p.y = H + 10;
+            p.x = Math.random() * W;
+          }
+        }
+
+        const pulse = 0.5 + 0.5 * Math.sin(p.w * (rk === 'ratri' ? 4.5 : 3));
+        x.globalAlpha = p.a * pulse * (O.th ? 0.55 : 1);
+
+        if (rk === 'udyan') {
+          x.save();
+          x.translate(p.x, p.y);
+          x.rotate(p.rot);
+          x.beginPath();
+          x.ellipse(0, 0, p.r * 1.7, p.r * 0.85, 0, 0, Math.PI * 2);
+          x.fill();
+          x.restore();
+        } else if (rk === 'ratri' && p.r > 1.7) {
+          const s = p.r * 2.1;
+          x.lineWidth = 0.8;
+          x.beginPath();
+          x.moveTo(p.x - s, p.y);
+          x.lineTo(p.x + s, p.y);
+          x.moveTo(p.x, p.y - s);
+          x.lineTo(p.x, p.y + s);
+          x.stroke();
+        } else {
+          x.beginPath();
+          x.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          x.fill();
+        }
       }
-      requestAnimationFrame(t);
+      requestAnimationFrame(tick);
     })();
   })();
 
@@ -845,6 +1173,7 @@
     $('o_mu').checked = !!O.mu;
     $('o_vol').value = O.vol;
     $('o_fx').checked = !!O.fx;
+    $('o_th').checked = !!O.th;
     $('o_tm').checked = !!O.tm;
     $('o_ms').checked = !!O.ms;
     $('o_bad').checked = !!O.bad;
@@ -854,6 +1183,8 @@
     $('o_dv').checked = !!O.dv;
     $('auton').classList.toggle('hide', !O.an);
     document.body.classList.toggle('cb', !!O.cb);
+    document.body.classList.toggle('parchment', !!O.th);
+    applyRealmAccent();
     $('mu').setAttribute('aria-pressed', String(!!O.mu));
     $('tm').classList.toggle('hide', !O.tm);
     $('ms').classList.toggle('hide', !O.ms);
@@ -884,6 +1215,7 @@
     ['o_cb', 'cb'],
     ['o_an', 'an'],
     ['o_dv', 'dv'],
+    ['o_th', 'th'],
     ['o_mu', 'mu'],
     ['o_fx', 'fx'],
     ['o_tm', 'tm'],
@@ -998,5 +1330,6 @@
   };
   apply();
   syncContinueButton();
+  renderSeals();
   syncModalState();
 })();

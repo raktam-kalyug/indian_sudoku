@@ -154,6 +154,10 @@ header {
   justify-content: center;
 }
 
+body.parchment .ib {
+  background: rgba(248, 238, 218, .85);
+}
+
 .ib svg {
   width: 18px;
   height: 18px;

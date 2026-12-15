@@ -1,0 +1,620 @@
+:root {
+  --ink: #f4ead6;
+  --accent: #f0794a;
+  --glass: rgba(16, 26, 18, .6);
+  --line: rgba(244, 234, 214, .17);
+  --bad: #ff7a66;
+  --prog: 0;
+  --solid: #101a12;
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+html, body {
+  margin: 0;
+  background: #0b0d14;
+  color: var(--ink);
+  font-family: Mukta, system-ui, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bgl {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(5px) brightness(.62) saturate(1.2);
+  transform: scale(1.05);
+}
+
+.bgl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, .05), rgba(0, 0, 0, .55) 100%);
+}
+
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 4vw, 48px);
+}
+
+.logo {
+  font: 400 2rem/1 'Tiro Devanagari Hindi', serif;
+}
+
+.logo small {
+  font: 600 1.05rem 'Cormorant Garamond', serif;
+  opacity: .7;
+  margin-left: 12px;
+  letter-spacing: .12em;
+}
+
+.hb {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.realms {
+  display: flex;
+  gap: 10px;
+}
+
+.realms button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  background-size: cover;
+  opacity: .7;
+  transition: transform .2s, opacity .2s;
+}
+
+.realms button[aria-pressed=true] {
+  border-color: var(--accent);
+  opacity: 1;
+  transform: scale(1.14);
+}
+
+.ib {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  font-size: 1.1rem;
+  padding: 0;
+  backdrop-filter: blur(6px);
+}
+
+.ib[aria-pressed=false] {
+  opacity: .45;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding: 6px clamp(12px, 4vw, 48px) 28px;
+}
+
+figure.art {
+  margin: 0;
+  width: clamp(260px, 32vw, 470px);
+  flex: none;
+}
+
+.arch {
+  aspect-ratio: 3/4;
+  border-radius: 999px 999px 8px 8px;
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 7px rgba(0, 0, 0, .28), 0 30px 70px rgba(0, 0, 0, .55);
+}
+
+.arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(calc(1 - var(--prog))) brightness(calc(.45 + .55 * var(--prog))) saturate(calc(.6 + .5 * var(--prog)));
+  transition: filter 1s;
+}
+
+figcaption {
+  text-align: center;
+  margin-top: 18px;
+}
+
+figcaption b {
+  display: block;
+  font: 400 2.3rem/1.15 'Tiro Devanagari Hindi', serif;
+  color: var(--accent);
+}
+
+figcaption span {
+  font: 600 1.15rem 'Cormorant Garamond', serif;
+  opacity: .85;
+}
+
+.meter {
+  height: 3px;
+  background: var(--line);
+  border-radius: 3px;
+  margin: 12px auto 0;
+  width: 70%;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  width: calc(var(--prog) * 100%);
+  background: var(--accent);
+  transition: width .8s;
+}
+
+.play {
+  width: min(540px, 100%);
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.lv {
+  display: flex;
+  gap: 4px;
+}
+
+.lv button,
+.btn {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: .88rem;
+  transition: background .2s, border-color .2s;
+}
+
+.lv button[aria-pressed=true],
+.btn[aria-pressed=true] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a0f0a;
+  font-weight: 600;
+}
+
+.stat {
+  font: 600 1.15rem 'Cormorant Garamond', serif;
+  display: flex;
+  gap: 16px;
+  opacity: .9;
+}
+
+#board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  aspect-ratio: 1;
+  background: var(--glass);
+  background-size: cover;
+  background-position: center;
+  backdrop-filter: blur(10px);
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: opacity .2s;
+}
+
+#board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--solid);
+  opacity: calc(1 - var(--prog) * .35);
+  transition: opacity 1s;
+}
+
+#board.paused {
+  filter: blur(16px);
+}
+
+.row-wrap {
+  display: contents;
+}
+
+.cell {
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font: 600 clamp(1.3rem, 5.4vw, 2.2rem)/1 'Cormorant Garamond', 'Tiro Devanagari Hindi', serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .75);
+}
+
+.cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.cell.cr {
+  border-right: 2px solid var(--accent);
+}
+
+.cell.cb {
+  border-bottom: 2px solid var(--accent);
+}
+
+.cell.u {
+  color: var(--accent);
+}
+
+.cell.bad {
+  color: var(--bad);
+  background: rgba(255, 106, 90, .15);
+}
+
+.cell.pr {
+  background: rgba(255, 255, 255, .07);
+}
+
+.cell.same {
+  background: rgba(255, 255, 255, .17);
+}
+
+.cell.sel {
+  background: color-mix(in srgb, var(--accent) 36%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.nt {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  font: 600 clamp(.5rem, 1.9vw, .78rem)/1 Mukta, sans-serif;
+  opacity: .9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+}
+
+.nt i {
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.num {
+  position: relative;
+  height: clamp(44px, 8.5vw, 58px);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 600 clamp(1.3rem, 4.6vw, 1.9rem)/1 'Cormorant Garamond', 'Tiro Devanagari Hindi', serif;
+  padding: 0;
+}
+
+.num:disabled {
+  opacity: .25;
+  cursor: default;
+}
+
+.num em {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  font: 400 .62rem Mukta, sans-serif;
+  opacity: .65;
+  font-style: normal;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+  animation: in .9s ease both;
+}
+
+.ov[hidden] {
+  display: none;
+}
+
+.ov .bgl {
+  filter: blur(8px) brightness(.55) saturate(1.2);
+}
+
+.ov-modal {
+  background: rgba(0, 0, 0, .6);
+}
+
+.ov-gal {
+  background: rgba(0, 0, 0, .88);
+  cursor: zoom-out;
+}
+
+.ov-gal img {
+  max-width: 100%;
+  max-height: 92vh;
+  border-radius: 10px;
+  box-shadow: 0 20px 80px #000;
+}
+
+.intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 6vw, 90px);
+  max-width: 980px;
+}
+
+.intro .arch {
+  width: clamp(240px, 31vw, 430px);
+  flex: none;
+  aspect-ratio: 9/15;
+}
+
+.intro h1 {
+  font: 400 clamp(3.4rem, 9vw, 6.4rem)/1 'Tiro Devanagari Hindi', serif;
+  margin: 0;
+}
+
+.intro h1 small {
+  display: block;
+  font: 600 1.2rem 'Cormorant Garamond', serif;
+  letter-spacing: .3em;
+  opacity: .75;
+  margin-top: 10px;
+}
+
+.intro p {
+  font: 500 1.35rem/1.4 'Cormorant Garamond', serif;
+  max-width: 30ch;
+  margin: 22px 0 26px;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  gap: 10px;
+}
+
+.pick button {
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px;
+  font: 600 1.15rem 'Cormorant Garamond', serif;
+  transition: background .2s;
+}
+
+.pick button:hover {
+  background: var(--accent);
+  color: #1a0f0a;
+}
+
+.win {
+  position: relative;
+  text-align: center;
+  max-width: 420px;
+}
+
+.win .arch {
+  width: min(62vw, 300px);
+  margin: 0 auto 20px;
+}
+
+.win h2 {
+  font: 400 4rem/1 'Tiro Devanagari Hindi', serif;
+  margin: 0;
+  color: var(--accent);
+}
+
+.win p {
+  font: 600 1.4rem/1.4 'Cormorant Garamond', serif;
+  margin: 14px 0 22px;
+}
+
+.win .tools {
+  margin-top: 0;
+}
+
+.set {
+  position: relative;
+  background: color-mix(in srgb, var(--solid) 92%, #000);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 22px 26px;
+  width: min(380px, 100%);
+}
+
+.set h3 {
+  font: 400 1.9rem 'Tiro Devanagari Hindi', serif;
+  margin: 0 0 10px;
+  color: var(--accent);
+}
+
+.set h3 small {
+  font: 600 1rem 'Cormorant Garamond', serif;
+  color: var(--ink);
+  opacity: .7;
+  margin-left: 8px;
+}
+
+.set label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.set input[type=checkbox] {
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+
+.set input[type=range] {
+  accent-color: var(--accent);
+  width: 130px;
+}
+
+.stats-list {
+  padding-top: 10px;
+  font: 600 1.05rem/1.6 'Cormorant Garamond', serif;
+}
+
+.cfm-msg {
+  font: 500 1.15rem/1.45 'Cormorant Garamond', serif;
+  margin: 8px 0 18px;
+}
+
+.hide {
+  display: none !important;
+}
+
+.toast,
+.cmsg {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--solid) 85%, #000);
+  font: 600 1.1rem/1.35 'Cormorant Garamond', serif;
+  text-align: center;
+}
+
+.cmsg {
+  max-width: 34ch;
+  text-align: left;
+  font-size: 1rem;
+}
+
+.inp {
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 13px;
+  width: 130px;
+  font: inherit;
+}
+
+body.cb .cell.u {
+  color: #8fd0ff;
+}
+
+body.cb .cell.bad {
+  color: #fff;
+  text-decoration: underline wavy #ff6a5a;
+  text-underline-offset: 5px;
+}
+
+@keyframes in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 820px) {
+  header { flex-wrap: wrap; }
+  .ib { width: 34px; height: 34px; }
+  main { flex-direction: column; gap: 14px; }
+  figure.art { width: 100%; }
+  .arch { aspect-ratio: 2/1; border-radius: 140px 140px 8px 8px; }
+  figcaption { margin-top: 8px; }
+  figcaption b { font-size: 1.6rem; display: inline; margin-right: 10px; }
+  .logo small { display: none; }
+  .intro { flex-direction: column; text-align: center; }
+  .intro .arch { width: min(70vw, 300px); aspect-ratio: 3/4; }
+  .intro p { margin-inline: auto; }
+  .pick { margin: auto; }
+  .realms button { width: 30px; height: 30px; }
+  .realms { gap: 6px; }
+  .cmsg { margin-inline: auto; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov { animation: none; }
+  * { transition: none !important; }
+}

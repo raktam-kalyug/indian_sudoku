@@ -26,6 +26,9 @@
       <button type="button" class="ib" id="mu" aria-pressed="true" title="Music" aria-label="Toggle music">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-2-2.83M21 16a3 3 0 1 1-2-2.83" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <button type="button" class="ib" id="thbtn" aria-pressed="false" title="Parchment theme" aria-label="Toggle parchment theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
       <button type="button" class="ib" id="gear" title="Options" aria-label="Options">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -61,7 +64,7 @@
       </div>
       <div class="pad" id="pad"></div>
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-      <div class="tools">
+      <div class="tools tools-primary">
         <button type="button" class="btn" id="undo">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Undo
@@ -78,23 +81,25 @@
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.6 2 2.4 3.4 2.4 4.7a2.4 2.4 0 1 1-4.8 0C9.6 6.4 10.4 5 12 3ZM5 13h14l-2 5H7l-2-5Zm3 8h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Hint
         </button>
-        <button type="button" class="btn" id="auton">
+      </div>
+      <div class="tools tools-secondary">
+        <button type="button" class="btn btn-sec" id="auton">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Zm6.5 12 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
           Auto notes
         </button>
-        <button type="button" class="btn" id="ckb">
+        <button type="button" class="btn btn-sec" id="ckb">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Check
         </button>
-        <button type="button" class="btn" id="pause">
+        <button type="button" class="btn btn-sec" id="pause">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span>Pause</span>
         </button>
-        <button type="button" class="btn" id="code">
+        <button type="button" class="btn btn-sec" id="code">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2.8-2.8a5 5 0 0 0-7.1-7.1L11.2 4.8M14 11a5 5 0 0 0-7.1-.1L4.1 13.7a5 5 0 0 0 7.1 7.1l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Share code
         </button>
-        <button type="button" class="btn" id="new">
+        <button type="button" class="btn btn-sec" id="new">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
           New game
         </button>
@@ -120,7 +125,7 @@
         </form>
         <div class="cmsg" id="cmsg" role="status" aria-live="polite" hidden></div>
         <div class="seals-wrap" id="intro_seals_wrap">
-          <span class="seals-lbl">Awakened realms</span>
+          <span class="seals-lbl" id="intro_seals_lbl">Awakened realms · tap to preview</span>
           <div class="seals" id="intro_seals"></div>
         </div>
       </div>

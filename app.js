@@ -151,6 +151,13 @@
 
   const BOX_UNITS = Array.from({ length: 9 }, (_, b) => UN[b * 3 + 2]);
 
+  const DIFF_DESC = {
+    easy: 'Naked singles',
+    medium: 'Hidden singles',
+    hard: 'Pairs & pointing',
+    expert: 'Deep logic',
+  };
+
   let S = {};
   let T = null;
   let winTimer = null;
@@ -160,6 +167,7 @@
   let returnFocusEl = null;
   let currentRealm = 5;
   let lastPutIdx = -1;
+  let lastBadIdx = -1;
   const cells = [];
   const veilCells = [];
   let curK = 'medium';
@@ -270,10 +278,12 @@
 
   function updateVeil() {
     const hasBoard = S.p && S.s && S.v;
+    const activeBox = S.sel >= 0 ? ((S.sel / 27 | 0) * 3 + ((S.sel % 9) / 3 | 0)) : -1;
     veilCells.forEach((el, b) => {
+      el.classList.toggle('active', hasBoard && S.k && b === activeBox);
       if (!hasBoard || !S.k) {
         el.classList.remove('done');
-        el.style.opacity = '0.88';
+        el.style.opacity = '0.65';
         return;
       }
       const box = BOX_UNITS[b];
@@ -293,7 +303,7 @@
       } else {
         el.classList.remove('done');
         const boxProg = toSolve ? solved / toSolve : 1;
-        el.style.opacity = String((1 - boxProg * 0.72).toFixed(2));
+        el.style.opacity = String((0.68 - boxProg * 0.45).toFixed(2));
       }
     });
   }
@@ -301,7 +311,9 @@
   function render() {
     const sv = S.sel >= 0 ? S.v[S.sel] : 0;
     const bloomTarget = lastPutIdx;
+    const shakeTarget = lastBadIdx;
     lastPutIdx = -1;
+    lastBadIdx = -1;
 
     cells.forEach((el, i) => {
       const v = S.v[i];
@@ -312,6 +324,7 @@
         c += v !== S.s[i] && (O.bad || S.chk) ? ' bad' : ' u';
       }
       if (i === bloomTarget && v) c += ' bloom';
+      if (i === shakeTarget && v) c += ' shake';
       if (S.sel >= 0) {
         if (i === S.sel) {
           c += ' sel';
@@ -343,6 +356,7 @@
       b.innerHTML = f(d) + (left > 0 ? `<em>${f(left)}</em>` : isDone ? '<em>✦</em>' : '');
     });
 
+    $('pad').classList.toggle('notes-on', !!S.nm);
     $('ms').textContent = 'Mistakes ' + S.mis;
     const tot = S.p.filter(x => !x).length || 1;
     const ok = S.v.filter((x, i) => !S.p[i] && x === S.s[i]).length;
@@ -445,6 +459,7 @@
     sfx.put();
     if (d !== S.s[i]) {
       S.mis++;
+      lastBadIdx = i;
     } else {
       cells.forEach((_, j) => {
         if (rowP(i, j)) S.nt[j] &= ~(1 << d);
@@ -738,16 +753,28 @@
     const wonRealms = a.realms || {};
     [$('intro_seals'), $('set_seals')].forEach(container => {
       if (!container) return;
+      const isIntro = container.id === 'intro_seals';
       container.textContent = '';
       R.forEach(r => {
         const count = wonRealms[r.k] || 0;
-        const seal = document.createElement('span');
+        const seal = document.createElement(isIntro ? 'button' : 'span');
+        if (isIntro) seal.type = 'button';
         seal.className = 'seal' + (count > 0 ? ' won' : '');
         seal.style.backgroundImage = `url(${IM[r.k]})`;
         seal.style.backgroundPosition = r.p;
         const label = count > 0 ? `${r.s} — awakened (${count} solved)` : `${r.s} — not yet awakened`;
         seal.title = label;
         seal.setAttribute('aria-label', label);
+        if (isIntro) {
+          seal.onclick = () => {
+            [...container.children].forEach(c => c.classList.remove('previewing'));
+            seal.classList.add('previewing');
+            $('ibg').style.backgroundImage = `url(${IM[r.k]})`;
+            $('iart').src = IM[r.k];
+            $('iart').style.objectPosition = r.p;
+            $('intro_seals_lbl').textContent = `${r.d} · ${r.s}`;
+          };
+        }
         container.appendChild(seal);
       });
     });
@@ -757,6 +784,7 @@
     clearTimeout(winTimer);
     clearInterval(T);
     syncContinueButton();
+    $('intro_seals_lbl').textContent = 'Awakened realms · tap to preview';
     renderSeals();
     $('cmsg').hidden = true;
     $('intro').hidden = false;
@@ -859,7 +887,11 @@
 
     const pickBtn = document.createElement('button');
     pickBtn.type = 'button';
-    pickBtn.textContent = D[k].n;
+    const pickTitle = document.createElement('span');
+    pickTitle.textContent = D[k].n;
+    const pickSub = document.createElement('small');
+    pickSub.textContent = DIFF_DESC[k] || '';
+    pickBtn.append(pickTitle, pickSub);
     pickBtn.dataset.k = k;
     pickBtn.onclick = () => start(k);
     $('pick').append(pickBtn);
@@ -1186,12 +1218,23 @@
     document.body.classList.toggle('parchment', !!O.th);
     applyRealmAccent();
     $('mu').setAttribute('aria-pressed', String(!!O.mu));
+    $('thbtn').setAttribute('aria-pressed', String(!!O.th));
+    $('thbtn').title = O.th ? 'Switch to dark gallery theme' : 'Switch to parchment theme';
+    $('thbtn').innerHTML = O.th
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     $('tm').classList.toggle('hide', !O.tm);
     $('ms').classList.toggle('hide', !O.ms);
     $('hint').classList.toggle('hide', !O.hint);
     O.mu ? au.play().catch(() => {}) : au.pause();
     render();
   }
+
+  $('thbtn').onclick = () => {
+    O.th = O.th ? 0 : 1;
+    saveO();
+    apply();
+  };
 
   $('gear').onclick = () => {
     returnFocusEl = document.activeElement;
